@@ -1,0 +1,26 @@
+{
+  "name": "gocgun",
+  "owner": {
+    "name": "farukgocgun",
+    "url": "https://github.com/farukgocgun"
+  },
+  "metadata": {
+    "description": "Agentic Rules And Skills (ARAS) by farukgocgun.",
+    "version": "0.1.1"
+  },
+  "plugins": [
+    {
+      "name": "aras",
+      "source": "./",
+      "description": "Tried-and-used skills for Claude Code: article-writer, speedup-tests.",
+      "version": "0.1.1",
+      "author": {
+        "name": "farukgocgun"
+      },
+      "homepage": "https://github.com/farukgocgun/aras",
+      "repository": "https://github.com/farukgocgun/aras",
+      "license": "Apache-2.0",
+      "category": "development"
+    }
+  ]
+}

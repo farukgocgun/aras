@@ -1,0 +1,13 @@
+{
+  "name": "aras",
+  "version": "0.1.1",
+  "description": "Agentic Rules And Skills (ARAS): tried-and-used skills for Claude Code, such as article-writer and speedup-tests.",
+  "author": {
+    "name": "farukgocgun",
+    "url": "https://github.com/farukgocgun"
+  },
+  "homepage": "https://github.com/farukgocgun/aras",
+  "repository": "https://github.com/farukgocgun/aras",
+  "license": "Apache-2.0",
+  "keywords": ["skills", "agentic", "rules", "testing", "writing"]
+}

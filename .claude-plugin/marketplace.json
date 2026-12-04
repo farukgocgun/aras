@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "Agentic Rules And Skills (ARAS) by farukgocgun.",
-    "version": "0.1.1"
+    "version": "0.2.0"
   },
   "plugins": [
     {
       "name": "aras",
       "source": "./",
       "description": "Tried-and-used skills for Claude Code: article-writer, speedup-tests.",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "author": {
         "name": "farukgocgun"
       },

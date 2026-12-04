@@ -1,6 +1,6 @@
 {
   "name": "aras",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Agentic Rules And Skills (ARAS): tried-and-used skills for Claude Code, such as article-writer and speedup-tests.",
   "author": {
     "name": "farukgocgun",

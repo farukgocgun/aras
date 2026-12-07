@@ -8,7 +8,7 @@ Rules, skills and agent instructions I use when working with AI coding and writi
 |---|---|
 | `.claude-plugin/` | Plugin manifest (`plugin.json`) and marketplace manifest (`marketplace.json`) so the repo installs as the `aras` plugin. |
 | `skills/article-writer/SKILL.md` | Skill for planning, researching, writing and reviewing my Medium/LinkedIn articles: sourced claims with numbered citations, no invented numbers or experiences, a ban list for AI-sounding phrases, Turkish and B2–C1 English tone rules, section-by-section review and a pre-publish checklist. |
-| `skills/speedup-tests/SKILL.md` | Protocol for diagnosing and fixing a slow test suite step by step, starting with a mandatory stack analysis on first use (adapts the examples to your stack): baseline, instrumentation, sampling the database and stacks, hypothesis ladder, shared hosts, parallelism cap, startup compile, flakes that parallelism exposes, PR process and checklist. Written from a real run (38m52s to about 2m50s on a .NET integration suite). Options: `--no-git`, `--no-commit`, `--no-pr` turn off git work so the developer commits and reviews themselves. |
+| `skills/speedup-tests/SKILL.md` | Protocol for diagnosing and fixing a slow test suite step by step, starting with a mandatory stack analysis on first use (adapts the examples to your stack): baseline, instrumentation, sampling the database and stacks, hypothesis ladder, shared hosts, parallelism cap, startup compile, flakes that parallelism exposes, a test intent inventory written before tests are refactored and verified after (`scripts/verify_inventory.py`, no lost tests, assertions or critical checks), PR process and checklist. Written from a real run (38m52s to about 2m50s on a .NET integration suite). Options: `--no-git`, `--no-commit`, `--no-pr` turn off git work so the developer commits and reviews themselves. |
 | `scripts/validate_skills.py` | Dependency-free check of every `skills/*/SKILL.md` against the [Agent Skills spec](https://agentskills.io/specification). Run it locally before you push. |
 | `rules/model-usage.md` | Which model and effort each agent runs on: Sonnet workers, Opus reviewers for high-risk areas, Haiku only for build/test runs (raw failure output), never Fable. |
 
@@ -20,6 +20,8 @@ Rules, skills and agent instructions I use when working with AI coding and writi
 | `--no-commit` | No commits (implies `--no-pr` and no push). Changes stay in the working tree. |
 | `--init` | Redo the stack analysis. The first use in any project always runs it: the skill detects the language, test runner, infrastructure and CI, writes `.claude/speedup-tests/profile.md` and adapts its examples (written from .NET) to that stack. |
 | `--no-git` | No git operation that changes anything (read-only `status`, `diff`, `log` is fine). Implies `--no-commit` and `--no-pr`. |
+
+Before any test code changes, the skill writes `.claude/speedup-tests/test-inventory.before.json` (each test's intent, subject, assertions and whether it is critical). After the work it writes the after inventory and runs `skills/speedup-tests/scripts/verify_inventory.py` to confirm every old test and assertion is still carried by the new tests. Format: `skills/speedup-tests/references/test-inventory.md`.
 
 Git flags: with one on, the agent prints the suggested commits per step instead of running them. Details in `skills/speedup-tests/SKILL.md`.
 

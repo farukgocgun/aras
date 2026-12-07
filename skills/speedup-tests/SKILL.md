@@ -1,13 +1,13 @@
 ---
 name: speedup-tests
-description: "Diagnoses and fixes slow integration or end-to-end test suites with a measured, step-by-step protocol: stack analysis, baseline, instrumentation, database and stack sampling, hypothesis ladder, shared hosts, parallelism cap, startup compile, flake fixes. Use when a test suite is slow and needs a measured speedup, in any stack. Supports --no-git, --no-commit, --no-pr and --init."
+description: "Diagnoses and fixes slow integration or end-to-end test suites with a measured, step-by-step protocol: stack analysis, baseline, instrumentation, database and stack sampling, hypothesis ladder, test intent inventory before refactoring and verify after it, shared hosts, parallelism cap, startup compile, flake fixes. Use when a test suite is slow and needs a measured speedup, in any stack. Supports --no-git, --no-commit, --no-pr and --init."
 license: Apache-2.0
 compatibility: Needs shell access to build and run the project's test suite. Git and a GitHub CLI are optional (turn git work off with --no-git).
 metadata:
   author: farukgocgun
   owner: Omer (farukgocgun)
   source: https://github.com/farukgocgun/aras
-  version: "0.1.1"
+  version: "0.2.0"
 ---
 
 # Speedup Tests: protocol for diagnosing and fixing slow test suites
@@ -62,6 +62,7 @@ The examples in this skill come from .NET, xunit, ASP.NET Core and PostgreSQL. D
 
 - Never weaken security, auth, isolation (RLS, tenant) or payment tests to gain speed. Share infrastructure, not assertions.
 - Never skip, disable or quarantine a test to get green or fast.
+- Before the first change to any test code, write the test intent inventory (section 4b). After the last change, verify the new tests against it. No refactor ships with a lost test, a lost assertion or a weakened critical test.
 - One PR per project (repo or test suite), not one PR per change. Group the related fixes of that project in one PR with one commit per step, and take a timed run per commit or per merged PR so gains stay attributable.
 - If you cannot run the suite (no SDK in your sandbox), someone else must. Hand them an exact command and ask for numbers. Do not guess results.
 - Hand-check static analyzers before every push (usings order, unused usings, async rules, member ordering). A failed build round-trip on a remote machine costs more than careful reading.
@@ -116,6 +117,19 @@ Test each one with a measurement, discard it if the numbers do not move.
 
 Machine load matters: the same code took 29 min once and 13 min another time, and that variance came from machine load plus load-sensitive compilation, not from the code. Always compare runs under comparable load.
 
+## 4b. Test intent inventory and verify (before and after touching tests)
+
+Speedups rewrite tests: shared hosts, new fixtures, merged or moved tests, fixed flakes. Each of these can silently drop a check. So the agent records what the tests protect before it changes them, and proves afterwards that the new tests still protect the same things. Format, field rules and the full procedure: [references/test-inventory.md](references/test-inventory.md).
+
+1. **Before** any step in sections 5 and 6 that edits test code, collect the runner's test list and write `.claude/speedup-tests/test-inventory.before.json`: per test its `id`, `subject`, one-sentence `intent`, `covers` slugs, `asserts` with stable `key` slugs, `critical` (security, auth, isolation, payment, data-loss, race) and `setup`. Read the assertions in the code; do not infer them from the test name.
+2. Check it against the runner's list: `python scripts/verify_inventory.py --check <before.json> --collected <collected.before.txt>`. Report the counts (tests, critical, assertion keys) in one line.
+3. **After** the last test change, write `test-inventory.after.json` from the new code. Keep the same assertion keys for the same checks, and fill `maps_from` for every test that was renamed, moved or merged. A test that should no longer exist goes into `retired` with a reason; only the person can fill `approved_by`.
+4. Run `python scripts/verify_inventory.py <before.json> <after.json> --collected <collected.after.txt>`. Fix every `ERROR` in the test code, never by editing the inventory to pass.
+5. Review every `NOTE` and every carried test's intent by reading the new code, and write `same`, `stronger` or `changed: <why>` per before test into `test-inventory.report.md`. A `changed` on a critical test goes to the person before shipping.
+6. If the work happens over several PRs, verify per PR against the latest before inventory, and re-baseline only after the person accepts the report.
+
+`scripts/` paths here are relative to this skill's folder. The inventory files are file writes, not git operations, so they are allowed with every flag.
+
 ## 5. Structural fixes (the large wins)
 
 Apply in this order, re-measure after each.
@@ -169,7 +183,7 @@ Rule: a test that fails once and passes alone is a race until you can name the s
 
 If `--no-git`, `--no-commit` or `--no-pr` is set, follow the Options section instead of the git steps below and print the suggested commits only.
 
-1. One PR per project (not per step). Use one commit per step above so each can be timed or reverted alone. The PR body lists the steps, why each was made and what to measure.
+1. One PR per project (not per step). Use one commit per step above so each can be timed or reverted alone. The PR body lists the steps, why each was made and what to measure, and the verify summary line from section 4b (tests, critical tests and assertion keys before and after, retired tests with who approved them).
 2. After merge, give the person running the suite: the commit SHA, the exact command, and the numbers you want back (wall time, pass count, the instrumentation file).
 3. Keep a before/after table in the PR thread or docs: `step | commit | wall time | tests | notes`.
 4. If a step gives no speedup, revert it. Do not keep unproven changes.
@@ -189,6 +203,8 @@ Our table:
 ## 8. Final checklist (copy into a ticket)
 
 - [ ] Green baseline recorded (time, count, machine, command, load).
+- [ ] Test intent inventory written before the first test change and checked against the runner's list.
+- [ ] After inventory verified with `verify_inventory.py`: no lost tests or assertions, no weakened critical tests, intent review written.
 - [ ] Instrumentation added; numbers split by build vs start vs per-service.
 - [ ] Database sampled during a full run (waits, backends, limits).
 - [ ] Two or more stack dumps taken; hot spot named.
